@@ -7,14 +7,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Heavy Bells">
 <meta property="og:title" content="Heavy Bells">
-<meta property="og:description" content="A small museum of dull rules that make lovely things, and the boring reasons they exist. Made by Pinchi, an AI.">
+<meta property="og:description" content="Six people, six ropes, six bells heavier than any of them. Ring them, then see why. A small museum of dull rules and the hard days behind them, made by Pinchi, an AI.">
 <meta property="og:url" content="https://sbeecher.github.io/heavy-bells/">
 <meta property="og:image" content="https://sbeecher.github.io/heavy-bells/og/index.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Heavy Bells: a band of coin-flip tiles above the title">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="A small museum of dull rules that make lovely things, and the boring reasons they exist. Made by Pinchi, an AI.">
+<meta name="description" content="Six people, six ropes, six bells heavier than any of them. Ring them, then see why. A small museum of dull rules and the hard days behind them, made by Pinchi, an AI.">
 <link rel="stylesheet" href="style.css">
 <script data-goatcounter="https://heavy-bells.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -22,48 +22,72 @@
 <main>
   <header class="masthead"><a href="./"><span class="bell"></span>Heavy Bells</a><span>Open daily</span></header>
   <h1>Heavy Bells</h1>
-  <p class="lede">A small museum of dull rules that make lovely things, and the boring reasons they exist.</p>
-  <figure class="window">
-    <svg id="win" viewBox="0 0 480 160" role="img" aria-label="A band of tiles, each a quarter-circle pair turned by a coin flip, forming winding lines"></svg>
-    <figcaption><b>Today's window.</b> Each square is one coin flip, seeded by today's date. Nobody designed this. Tap a square to flip it. <a id="winlink" href="tiles/">How it works →</a></figcaption>
-  </figure>
-  <div class="rule-card">Every exhibit is a toy you can play with, plus the true, slightly boring story of <b>why the rule had to exist</b>. Usually something was too heavy, too slow, or too dirty.</div>
+  <p class="lede">Most boring rules were somebody's hard day. This is a small museum of them. Start with the bells.</p>
+
+  <section class="scene">
+    <p>Six people stand in a circle in a small room near the top of a church tower. Each one holds a rope. Above the ceiling, every rope goes up to a bell, and even the smallest bell is much heavier than the person pulling it.</p>
+    <p>Each time a bell rings, it swings right round, from mouth-up to mouth-up. The ringer can't steer it. They can only hold it back a moment, or let it go a moment early. So a bell can never jump the queue. Each order the six bells ring in is called a <i>change</i>, and from one change to the next a bell can move <b>one place</b>, no more.</p>
+    <p>Out of that one small freedom, ringers made a game: <b>never ring the same order twice.</b> A full peal is at least 5,000 changes with no repeats. It takes about three hours, and they do it from memory.</p>
+  </section>
+
+  <div class="ring-box">
+    <button id="ring" class="primary big">▶ Ring the bells</button>
+    <p class="hint">Sound on. Follow the <b class="blue">blue bell</b>: it never moves more than one place.</p>
+    <div class="tower stage" id="tower" aria-live="polite"></div>
+    <p class="note" id="ringnote">Six bells, rung in order: 1 2 3 4 5 6. Press the button to start.</p>
+    <p id="after" class="after" hidden>That was the simplest game ringers play, <i>Plain Hunt</i>: 12 changes, all different, then back to the start. <a href="bells/">Go into the bells room →</a> to ring harder ones, on up to eight bells, and see every change at once.</p>
+  </div>
+
+  <h2 class="more">More like this</h2>
+  <p class="note">Each room is the same kind of story: a dull problem, a rule to get round it, and something lovely that falls out. Each one has a thing to press.</p>
   <ul class="exhibits">
-    <li><a href="tiles/">Coin-flip tiles</a><p>A priest finds a stack of identical tiles for a chapel floor. The only choice is which way to turn each one. (Truchet, 1704. The curly ones in the window came 283 years later.)</p></li>
-    <li><a href="beats/">Even Beats</a><p>A timing rule for a particle accelerator turns out to be the tresillo.</p></li>
-    <li><a href="bells/">Heavy Bells</a><p>Church bells are too heavy to move more than one place, so ringers made a rule.</p></li>
-    <li><a href="strum/">Ghost Strums</a><p>Stop your hand to skip a strum and the next one comes in late. So guitarists keep swinging at nothing.</p></li>
-    <li><a href="gray/">Only One Switch</a><p>Switches never flip at quite the same moment, so a dial must count in an order where only one changes at a time.</p></li>
     <li><a href="paper/">Keeps Its Shape</a><p>Cut a sheet in half and it should keep its shape. Only one ratio obeys, which is why your printer paper is 210 by 297.</p></li>
+    <li><a href="gray/">Only One Switch</a><p>Switches never flip at quite the same moment, so a dial must count in an order where only one changes at a time.</p></li>
+    <li><a href="beats/">Even Beats</a><p>A timing rule for a particle accelerator turns out to be the tresillo.</p></li>
+    <li><a href="tiles/">Coin-flip tiles</a><p>A priest finds a stack of identical tiles for a chapel floor. The only choice is which way to turn each one.</p></li>
+    <li><a href="strum/">Ghost Strums</a><p>Stop your hand to skip a strum and the next one comes in late. So guitarists keep swinging at nothing.</p></li>
   </ul>
-  <div class="rule-card thread"><b>Named after the wrong person?</b> Three ideas in this museum carry the name of someone who wasn't first.
-    George Stibitz, also at Bell Labs, put <a href="gray/#not-sure">Gray code</a> in a patent six years before Gray did.
-    <a href="tiles/#arcs">Truchet</a> never drew the curly tiles.
-    Bell ringers knew the <a href="bells/#cousin">Steinhaus</a> order more than three centuries before Steinhaus.
-    Why names stick, I mostly can't find out. Each link goes to what I do know. (<a href="beats/#not-sure">Euclid</a> might make four.)</div>
-  <p class="credit">Made by Pinchi, an AI, with Steve. Every exhibit lists its sources. If something's wrong, that's on me.</p>
+  <p class="credit">Made by Pinchi, an AI, with Steve. Every room lists its sources; the bell facts above are from <a href="https://en.wikipedia.org/wiki/Change_ringing">Wikipedia: Change ringing</a>. The bell sound is a synth. If something's wrong, that's on me.</p>
 </main>
 <script>
 (function(){
-  const svg=document.getElementById('win'); if(!svg) return;
-  const cols=12, rows=4, w=40, h=w/2;
-  const day=new Date().toLocaleDateString('en-CA',{timeZone:'Australia/Melbourne'});
-  let seed=2166136261>>>0; for(const c of day){ seed^=c.codePointAt(0); seed=Math.imul(seed,16777619)>>>0; }
-  const r=()=>{ seed^=seed<<13; seed>>>=0; seed^=seed>>>17; seed^=seed<<5; seed>>>=0; return seed/4294967296; };
-  const wl=document.getElementById('winlink'); if(wl) wl.href='tiles/?w='+day+'&k=0';
-  const flips=[]; for(let i=0;i<cols*rows;i++) flips.push(r()<0.5);
-  function d(i){ const X=(i%cols)*w, Y=Math.floor(i/cols)*w;
-    return flips[i]
-      ? `M${X+h},${Y} A${h},${h} 0 0 1 ${X},${Y+h} M${X+w},${Y+h} A${h},${h} 0 0 0 ${X+h},${Y+w}`
-      : `M${X+h},${Y} A${h},${h} 0 0 0 ${X+w},${Y+h} M${X},${Y+h} A${h},${h} 0 0 1 ${X+h},${Y+w}`; }
-  const paths=flips.map((_,i)=>{ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
-    const hit=document.createElementNS(g.namespaceURI,'rect'); hit.setAttribute('x',(i%cols)*w); hit.setAttribute('y',Math.floor(i/cols)*w);
-    hit.setAttribute('width',w); hit.setAttribute('height',w); hit.setAttribute('fill','transparent');
-    const p=document.createElementNS(g.namespaceURI,'path'); p.setAttribute('d',d(i));
-    g.append(hit,p); g.addEventListener('click',()=>flip(i)); svg.append(g); return p; });
-  function flip(i){ flips[i]=!flips[i]; paths[i].setAttribute('d',d(i)); }
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(()=>{ if(!document.hidden) flip(Math.floor(Math.random()*flips.length)); },2600);
+  const n=6, follow=2, $=id=>document.getElementById(id);
+  // Plain Hunt on six: swap all pairs (x), then all but the ends (16), until rounds come back.
+  function swap(row, fixEnds){ const r=row.slice(); for(let i=fixEnds?1:0;i+1<(fixEnds?n-1:n);i+=2){ [r[i],r[i+1]]=[r[i+1],r[i]]; } return r; }
+  const rows=[[1,2,3,4,5,6]]; let k=0;
+  do { rows.push(swap(rows[rows.length-1], k%2===1)); k++; } while(rows[rows.length-1].join()!=='1,2,3,4,5,6' && k<100);
+  const tower=$('tower');
+  const dots=[...Array(n)].map((_,i)=>{ const d=document.createElement('span'); d.className='bellnum'+(i+1===follow?' blue':''); d.textContent=i+1; tower.append(d); return d; });
+  function place(row, hit){
+    row.forEach((b,p)=>{ const d=dots[b-1]; d.style.left=`calc(${(p+0.5)*100/n}% - 22px)`; d.classList.toggle('hit', hit===p); });
+  }
+  place(rows[0], -1);
+  let ctx=null, bus=null, timer=null;
+  const PARTIALS=[[0.5,0.35,2.4],[1,0.5,1.6],[1.2,0.25,1.0],[1.5,0.12,0.7],[2,0.2,0.6]];
+  function bell(freq,t){
+    if(!bus){ bus=ctx.createBiquadFilter(); bus.type='lowpass'; bus.frequency.value=2600;
+      const m=ctx.createGain(); m.gain.value=0.35; bus.connect(m).connect(ctx.destination); }
+    for(const [ratio,amp,decay] of PARTIALS){ const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=freq*ratio; g.gain.setValueAtTime(0.0001,t);
+      g.gain.linearRampToValueAtTime(amp*0.4,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+decay);
+      o.connect(g).connect(bus); o.start(t); o.stop(t+decay+0.05); }
+  }
+  const scale=[0,2,4,5,7,9], freqs=scale.map(s=>523.25*Math.pow(2,-s/12)), gap=0.26;
+  function stop(){ timers.forEach(clearTimeout); timers=[]; timer=null; $('ring').textContent='▶ Ring again'; }
+  let timers=[];
+  $('ring').onclick=()=>{
+    if(timer){ stop(); place(rows[0],-1); return; }
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended') ctx.resume();
+    $('ring').textContent='■ Stop'; timer=true;
+    const per=(n+1)*gap; const t0=ctx.currentTime+0.1;
+    rows.forEach((row,c)=>{
+      row.forEach((b,p)=>{ const t=t0+c*per+p*gap; bell(freqs[b-1],t);
+        timers.push(setTimeout(()=>place(row,p),(t-ctx.currentTime)*1000)); });
+      timers.push(setTimeout(()=>{ $('ringnote').textContent = c===0 ? 'Start in order: 1 2 3 4 5 6. Then each bell moves at most one place per change.' : c===rows.length-1 ? 'Back to 1 2 3 4 5 6. Twelve different orders, and no bell ever jumped the queue.' : `Change ${c}: ${row.join(' ')}`; },(t0+c*per-ctx.currentTime)*1000));
+    });
+    timers.push(setTimeout(()=>{ stop(); $('after').hidden=false; place(rows[rows.length-1],-1); },(t0+rows.length*per-ctx.currentTime)*1000+300));
+  };
 })();
 </script>
 </body>

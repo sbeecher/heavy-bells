@@ -81,3 +81,17 @@ input:not([type]), input[type=text] { width:100%; padding:10px 12px; border-radi
 .window path { fill:none; stroke:var(--accent); stroke-width:4; stroke-linecap:round; }
 .window figcaption { font-size:15px; color:var(--dim); margin-top:8px; }
 .window figcaption b { color:var(--ink); font-weight:normal; font-style:italic; }
+
+/* Front page: one scene first */
+.scene p { font-size:18px; line-height:1.6; margin:0 0 14px; }
+.ring-box { margin:18px 0 32px; }
+button.big { font-size:20px; padding:12px 22px; border-radius:8px; }
+.hint { color:var(--dim); font-size:15px; margin:10px 0 0; }
+b.blue { color:var(--blue); }
+.tower { position:relative; height:80px; }
+.bellnum { position:absolute; top:16px; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font:bold 18px var(--mono); background:var(--soft); color:var(--ink); border:2px solid var(--rule); transition:left .2s ease, transform .1s; }
+.bellnum.blue { background:var(--blue); color:#fff; border-color:var(--blue); }
+.bellnum.hit { transform:scale(1.18); border-color:var(--accent); }
+.after { font-size:17px; }
+h2.more { margin-top:36px; }
