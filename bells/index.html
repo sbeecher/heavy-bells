@@ -21,6 +21,9 @@
   #wrap { overflow-x:auto; padding:0; }
   #svg text { fill:var(--ink); font-family:var(--mono); }
   #svg text.f { fill:var(--blue); font-weight:bold; }
+  .do { font-size:19px; margin:0 0 6px; }
+  .ring-box.top { margin:8px 0 14px; }
+  .try { color:var(--dim); }
   #svg text.row-now { fill:var(--accent); font-weight:bold; }
 </style>
 </head>
@@ -28,9 +31,12 @@
 <main>
   <header class="masthead"><a href="../"><span class="bell"></span>Heavy Bells</a><span>Exhibit 03</span></header>
   <h1>Heavy Bells</h1>
-  <p class="lede">Church bells are too heavy to steer. Ringers built a whole art out of the one small thing they can do.</p>
-  <p>Change-ringing bells are heavy and swing through almost a full circle, so a ringer can only nudge a bell a little earlier or later. That gives a dull rule: <b>each change, a bell may move at most one place.</b> Add a second rule, <b>never ring the same order twice</b>, and out comes the sound English towers have made since the 1600s.</p>
+  <p class="do">Press <b>Ring</b> and watch the blue bell: it can only ever move one place.</p>
+  <div class="ring-box top"><button id="play" class="primary big">▶ Ring</button></div>
+  <p id="stats" class="note"></p>
+  <div id="wrap" class="stage"><svg id="svg"></svg></div>
   <div class="controls">
+    <span class="try">Then try another:</span>
     <label>Method <select id="method">
       <option value="hunt">Plain Hunt</option>
       <option value="bob">Plain Bob</option>
@@ -40,10 +46,9 @@
       <option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option>
     </select></label>
     <label>Follow bell <select id="follow"></select></label>
-    <button id="play" class="primary">Ring</button>
   </div>
-  <p id="stats" class="note"></p>
-  <div id="wrap" class="stage"><svg id="svg"></svg></div>
+  <p class="lede">Church bells are too heavy to steer. Ringers built a whole art out of the one small thing they can do.</p>
+  <p>Change-ringing bells are heavy and swing through almost a full circle, so a ringer can only nudge a bell a little earlier or later. That gives a dull rule: <b>each change, a bell may move at most one place.</b> Add a second rule, <b>never ring the same order twice</b>, and out comes the sound English towers have made since the 1600s.</p>
   <p class="note">Each column is one change: the order the bells strike, top to bottom. The blue line follows one bell as it "hunts" from front to back and back again. Every column in a plain course is different, and the last one is back in rounds.</p>
   <p class="cousin" id="cousin"><span class="label">Cousin</span> <a href="../gray/">Only One Switch</a>. Plain Hunt and Plain Bob swap several pairs at once, but an older method, <i>plain changes</i>, swaps just one neighbouring pair per change. Ringers knew it for four bells by about 1621. In the early 1960s, mathematicians Selmer Johnson and Hale Trotter each rediscovered it as a way to list every order of a set, one small swap at a time: a Gray code for orders instead of switches. It also carries the name of Hugo Steinhaus, whose 1958 puzzle book posed a related problem; it didn't give the method itself, and later papers wrongly credited it as the first publication. So the ringers had it first, and the name belongs to three people who came after. Pick <b>Plain changes</b> in the Method box above to hear it: the treble walks through the others one swap at a time, and at each end the other bells make a single swap of their own. (<a href="https://en.wikipedia.org/wiki/Steinhaus%E2%80%93Johnson%E2%80%93Trotter_algorithm">Wikipedia: Steinhaus–Johnson–Trotter algorithm</a>)</p>
   <p class="unsure"><span class="label">Not sure</span> Who wrote the first book on change ringing. <i>Tintinnalogia</i> is usually tied to Fabian Stedman, but Wikipedia says Richard Duckworth wrote it and Stedman published it. A <a href="https://www.grubstreetproject.net/publications/R12600">library catalogue record</a> notes it has also been put down to Stedman and to a Thomas White. Even the year wobbles: Wikipedia gives both 1667 and 1668.</p>
@@ -165,7 +170,7 @@ function bell(freq, t) {
     o.connect(g).connect(bus); o.start(t); o.stop(t + decay + 0.05);
   }
 }
-function stop() { if (timer) clearInterval(timer); timer = null; $('play').textContent = 'Ring'; draw(); }
+function stop() { if (timer) clearInterval(timer); timer = null; $('play').textContent = '▶ Ring again'; draw(); }
 function play() {
   if (timer) return stop();
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
@@ -173,7 +178,7 @@ function play() {
   const scale = [0, 2, 4, 5, 7, 9, 11, 12]; // major scale, bell 1 is the highest
   const freqs = [...Array(n).keys()].map(i => 523.25 * Math.pow(2, -scale[i] / 12));
   const gap = 0.2; let c = 0;
-  $('play').textContent = 'Stop';
+  $('play').textContent = '■ Stop';
   const step = () => {
     if (c >= rows.length) return stop();
     const t = ctx.currentTime + 0.05;
