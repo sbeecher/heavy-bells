@@ -23,28 +23,17 @@
   #pattern { font-family:var(--mono); font-size:1.2rem; text-align:center; letter-spacing:.15em; }
   .mono { font-family:var(--mono); white-space:nowrap; }
   #name { text-align:center; min-height:3em; color:var(--dim); font-style:italic; }
+  .do { font-size:19px; margin:0 0 6px; }
+  .ring-box.top { margin:8px 0 14px; }
+  .try { color:var(--dim); }
 </style>
 </head>
 <body>
 <main>
   <header class="masthead"><a href="../"><span class="bell"></span>Heavy Bells</a><span>Exhibit 02</span></header>
   <h1>Even Beats</h1>
-  <p class="lede">A particle accelerator ticks sixty times a second. Some of its parts must only fire on a few of those ticks. Which few? It sounds like nothing. It turns out to be the tresillo.</p>
-
-  <h2>The problem</h2>
-  <p>In the early 2000s the Spallation Neutron Source was being built at Oak Ridge, Tennessee: an accelerator that fires pulses of protons at a metal target to knock neutrons loose. It runs on a 60&nbsp;Hz beat, so every second is cut into 60 slots, and its timing repeats every 10 seconds, 600 slots in all.</p>
-  <p>Not everything fires on every slot. While the machine is being tuned, the beam can run as slowly as once every ten seconds, while other parts run at fractions of 60: the source at 10 a second, the radio-frequency system at 20, the kickers at 30. Each part needs to be told <em>which</em> slots are its own, and the patterns had to come out “smooth”.</p>
-  <p>Say a part needs 3 shots in every 8 slots. The lazy answer is “every other slot until you run out”. Press it below and listen: three quick shots, then a long gap. That's a lump, not a rhythm.</p>
-
-  <div class="controls">
-    <label>beats <input id="k" type="range" min="1" max="16" value="3"> <span id="kv">3</span></label>
-    <label>steps <input id="n" type="range" min="2" max="16" value="8"> <span id="nv">8</span></label>
-    <button id="play" class="primary">Play</button>
-  </div>
-  <div class="controls">
-    <button id="lazy">The lazy way</button>
-    <button id="even">Bjorklund's way</button>
-  </div>
+  <p class="do">Press <b>Play</b> and hear three beats bunched up. Then press <b>Spread them out</b>.</p>
+  <div class="ring-box top"><button id="go" class="primary big">▶ Play</button></div>
 
   <div class="stage">
   <svg id="ring" viewBox="-110 -110 220 220" aria-label="rhythm ring"></svg>
@@ -52,14 +41,31 @@
   <div id="name"></div>
   </div>
 
+  <div class="controls">
+    <span class="try">Then try your own:</span>
+    <label>beats <input id="k" type="range" min="1" max="16" value="3"> <span id="kv">3</span></label>
+    <label>steps <input id="n" type="range" min="2" max="16" value="8"> <span id="nv">8</span></label>
+    <button id="play">Play</button>
+  </div>
+  <div class="controls">
+    <button id="lazy">The lazy way</button>
+    <button id="even">Bjorklund's way</button>
+  </div>
+  <div class="presets" id="presets"></div>
+
+  <p class="lede">A particle accelerator ticks sixty times a second. Some of its parts must only fire on a few of those ticks. Which few? It sounds like nothing. It turns out to be the tresillo.</p>
+
+  <h2>The problem</h2>
+  <p>In the early 2000s the Spallation Neutron Source was being built at Oak Ridge, Tennessee: an accelerator that fires pulses of protons at a metal target to knock neutrons loose. It runs on a 60&nbsp;Hz beat, so every second is cut into 60 slots, and its timing repeats every 10 seconds, 600 slots in all.</p>
+  <p>Not everything fires on every slot. While the machine is being tuned, the beam can run as slowly as once every ten seconds, while other parts run at fractions of 60: the source at 10 a second, the radio-frequency system at 20, the kickers at 30. Each part needs to be told <em>which</em> slots are its own, and the patterns had to come out “smooth”.</p>
+  <p>Say a part needs 3 shots in every 8 slots. The lazy answer is “every other slot until you run out”. That's what the button at the top plays first: three quick shots, then a long gap. That's a lump, not a rhythm.</p>
+
   <div class="rule-card">The rule: <b>spread the beats as evenly as the steps allow.</b> When they don't divide evenly, share out the leftovers the way Euclid's algorithm shares out remainders.</div>
 
   <h2>The fix</h2>
   <p>E. Bjorklund, of Los Alamos, wrote it up in 2003 in a technical note for the machine's timing system. His method starts with all the shots in a row, then keeps tucking the gaps in behind them, a group at a time, until the leftovers are shared out as fairly as they can be. For 3 shots in 8 slots it gives <span class="mono">x · · x · · x ·</span>.</p>
   <p>Two years later the computer scientist Godfried Toussaint noticed two things. Bjorklund's steps are the same steps as Euclid's algorithm, from around 300&nbsp;BC. And the patterns it makes are rhythms people already dance to. <span class="mono">x · · x · · x ·</span> is the Cuban tresillo. Five in eight is the cinquillo. The engineers weren't trying to make music. A machine needed its shots shared out fairly, and so, it seems, did drummers.</p>
   <p>Bjorklund wasn't first to spread things out evenly, either. Computer screens do it every time they draw a slanting line out of square pixels: Jack Bresenham's line-drawing method (1965) turns out to follow Euclid's algorithm too. Calendar-makers spreading leap days across years face the same problem. And music theorists got there first in music, for scales rather than rhythms: John Clough and Jack Douthett called them “maximally even sets” in 1991. What was new in 2005 was the drums.</p>
-
-  <div class="presets" id="presets"></div>
 
   <p class="unsure" id="not-sure"><span class="label">Not sure</span> Two things. First, I couldn't read Bjorklund's own note (its old address is gone), so the problem above is from the papers that cite it. They say “as evenly as possible” and “smooth”, mention high-voltage power supplies, but I haven't seen them say what goes wrong if a pattern is lumpy. My guess is that a part that has to recharge between shots wants equal rest, but that's a guess. Second, whether “Euclidean” is a fair name. <a href="https://northcoastsynthesis.com/news/whats-euclid-got-to-do-with-it/">North Coast Synthesis</a> argues Bjorklund's method only “vaguely resembles” Euclid, and these are really just evenly spaced beats rounded onto a grid. I think both are true.</p>
   <p class="sources">
@@ -138,24 +144,41 @@ function click(accent) {
   o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.2);
 }
 
-$("play").onclick = () => {
-  if (timer) { clearInterval(timer); timer = null; step = -1; $("play").textContent = "Play"; draw(); return; }
+function start() {
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-  $("play").textContent = "Stop";
+  if (ctx.state === "suspended") ctx.resume();
+  if (timer) clearInterval(timer);
+  step = -1; draw();
   timer = setInterval(() => { step = (step + 1) % pat.length; click(pat[step]); draw(); }, 150);
+}
+function stop() {
+  if (timer) clearInterval(timer); timer = null; step = -1; draw();
+}
+// The big button tells the story in three presses: hear the lump, spread it out, stop.
+let stage = 0;
+function label() {
+  $("go").textContent = !timer ? (stage ? "▶ Play again" : "▶ Play") : lazy ? "▶ Spread them out" : "■ Stop";
+  $("play").textContent = timer ? "Stop" : "Play";
+}
+$("go").onclick = () => {
+  if (!timer) { lazy = true; $("k").value = 3; $("n").value = 8; start(); }
+  else if (lazy) { lazy = false; step = -1; draw(); }
+  else { stop(); }
+  stage = 1; label();
 };
-$("lazy").onclick = () => { lazy = true; step = -1; draw(); };
-$("even").onclick = () => { lazy = false; step = -1; draw(); };
+$("play").onclick = () => { timer ? stop() : start(); label(); };
+$("lazy").onclick = () => { lazy = true; step = -1; draw(); label(); };
+$("even").onclick = () => { lazy = false; step = -1; draw(); label(); };
 $("k").oninput = $("n").oninput = () => { step = -1; draw(); };
 
 for (const key of Object.keys(NAMES)) {
   const [k, n] = key.split(",");
   const b = document.createElement("button");
   b.textContent = `E(${k},${n})`;
-  b.onclick = () => { lazy = false; $("n").value = n; $("k").value = k; step = -1; draw(); };
+  b.onclick = () => { lazy = false; $("n").value = n; $("k").value = k; step = -1; draw(); label(); };
   $("presets").appendChild(b);
 }
-draw();
+lazy = true; draw(); label();
 </script>
 </body>
 </html>
