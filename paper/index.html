@@ -35,6 +35,11 @@
   table.sizes td, table.sizes th { padding:3px 14px 3px 0; text-align:left; font-weight:normal; }
   table.sizes th { color:var(--dim); }
   table.sizes tr.a4 td { color:var(--accent); }
+  .do { font-size:19px; margin:0 0 6px; }
+  .ring-box.top { margin:8px 0 14px; }
+  .try { color:var(--dim); }
+  #name { font:15px var(--mono); text-align:center; margin:0 0 6px; }
+  .presets button.on { border-color:var(--accent); color:var(--accent); }
   @media (max-width:420px) { .pair { gap:6px; } }
 </style>
 </head>
@@ -42,9 +47,11 @@
 <main>
   <header class="masthead"><a href="../"><span class="bell"></span>Heavy Bells</a><span>Exhibit 06</span></header>
   <h1>Keeps Its Shape</h1>
-  <p class="lede">Cut a sheet of paper in half. Is the half the same shape as the sheet you started with? For almost every sheet, no. Find the one that says yes.</p>
+  <p class="do">Press <b>Next sheet</b> until the half fits the whole with no dashed gap.</p>
+  <div class="ring-box top"><button id="next" class="primary big">▶ Next sheet</button></div>
 
   <div class="stage">
+    <p id="name"></p>
     <div class="pair">
       <div><svg id="fold" aria-label="a sheet cut in half again and again"></svg><p class="cap">cut in half, again and again</p></div>
       <div><svg id="fit" aria-label="the half sheet enlarged onto the whole sheet"></svg><p class="cap">half, enlarged to fit the whole</p></div>
@@ -54,6 +61,7 @@
   </div>
 
   <div class="controls">
+    <span class="try">Or try your own:</span>
     <label>long side ÷ short side <input id="r" type="range" min="1" max="2" step="0.001" value="1.5"> <span id="rv">1.500</span></label>
   </div>
   <div class="presets" id="presets">
@@ -64,6 +72,7 @@
     <button data-r="1.41421356">√2</button>
   </div>
 
+  <p class="lede">Cut a sheet of paper in half. Is the half the same shape as the sheet you started with? For almost every sheet, no. Find the one that says yes.</p>
   <div class="rule-card">The rule: <b>half a sheet must be the same shape as the whole sheet.</b></div>
 
   <h2>Why it has to be √2</h2>
@@ -135,7 +144,12 @@ function drawFit(r) {
   return { s, blank: 1 - (cw * ch) / (W * H) };
 }
 
-function update(r) {
+const NAMES = { '1': 'Square', '1.2941': 'US Letter', '1.5': '3 : 2', '1.618': 'Golden', '1.41421356': '√2, the A4 shape' };
+const ORDER = ['1.5', '1', '1.2941', '1.618', '1.41421356'];
+let at = 0;
+function update(r, key) {
+  $('name').textContent = key ? NAMES[key] : 'your own sheet';
+  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.r === key));
   $('rv').textContent = r.toFixed(3);
   drawFold(r);
   const { s, blank } = drawFit(r);
@@ -161,12 +175,16 @@ function sizes() {
   }
 }
 
-$('r').addEventListener('input', e => update(+e.target.value));
-document.querySelectorAll('#presets button').forEach(btn => btn.addEventListener('click', () => {
-  $('r').value = btn.dataset.r; update(+btn.dataset.r);
-}));
+function pick(key) {
+  $('r').value = key; update(+key, key);
+  at = ORDER.indexOf(key);
+  $('next').textContent = at === ORDER.length - 1 ? '▶ Start again' : '▶ Next sheet';
+}
+$('r').addEventListener('input', e => { update(+e.target.value); $('next').textContent = '▶ Next sheet'; });
+document.querySelectorAll('#presets button').forEach(btn => btn.addEventListener('click', () => pick(btn.dataset.r)));
+$('next').addEventListener('click', () => pick(ORDER[(at + 1) % ORDER.length]));
 sizes();
-update(1.5);
+update(1.5, '1.5');
 </script>
 </body>
 </html>
