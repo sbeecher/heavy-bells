@@ -30,15 +30,18 @@
   .seg { display:inline-flex; border:1px solid var(--ink); border-radius:999px; overflow:hidden; }
   .seg button { border:0; border-radius:0; padding:6px 12px; }
   .seg button.on { background:var(--ink); color:var(--bg); }
+  .do { font-size:19px; margin:0 0 6px; }
+  .ring-box.top { margin:8px 0 14px; }
+  .try { color:var(--dim); }
+  #mode { font:15px var(--mono); text-align:center; margin:6px 0 0; }
 </style>
 </head>
 <body>
 <main>
   <header class="masthead"><a href="../"><span class="bell"></span>Heavy Bells</a><span>Exhibit 05</span></header>
   <h1>Only One Switch</h1>
-  <p class="lede">New Jersey, 1947. At Bell Labs, Frank Gray is helping turn a voice into pulses, so a voice can travel down a line as numbers. Over and over, many times a second, a vacuum tube measures how loud the voice is and writes it down as a binary number. Inside the tube, a beam of electrons is aimed at a metal plate punched with holes, one row of holes for each loudness. The holes it passes through are the number.</p>
-  <p>The trouble is that a beam wobbles. Aim it at one row and it drifts a hair toward the next. In plain binary, a hair can be a disaster. Gray wrote that it “may result in a coding error which is far greater than the beam deflection error.” Miss by a whisker, and the number that comes out can say quiet when the voice was loud.</p>
-  <p>Below is the same trouble in a form you can watch: a dial instead of a beam. Each ring is one digit, read by a little contact, and the contacts are never quite lined up. That's the wobble. Turn it and watch the dial lie.</p>
+  <p class="do">Press <b>Turn</b> and watch the machine misread the dial. Then press <b>Count Gray's way</b>.</p>
+  <div class="ring-box top"><button id="go" class="primary big">▶ Turn</button></div>
 
   <div class="stage">
     <svg id="disc" viewBox="-110 -118 220 228" aria-label="a code disc turning under a row of contacts"></svg>
@@ -48,10 +51,12 @@
     </div>
     <div id="log" aria-live="off"></div>
     <p class="tally" id="tally"></p>
+    <p id="mode"></p>
   </div>
 
   <div class="controls">
-    <button class="primary" id="play">Turn</button>
+    <span class="try">Then try your own:</span>
+    <button id="play">Turn</button>
     <span class="seg" role="group" aria-label="code">
       <button id="cBin" class="on">Counting</button><button id="cGray">Gray's code</button>
     </span>
@@ -63,8 +68,12 @@
     <button id="shuffle">Knock the contacts</button>
   </div>
 
+  <p class="lede">New Jersey, 1947. At Bell Labs, Frank Gray is helping turn a voice into pulses, so a voice can travel down a line as numbers. Over and over, many times a second, a vacuum tube measures how loud the voice is and writes it down as a binary number. Inside the tube, a beam of electrons is aimed at a metal plate punched with holes, one row of holes for each loudness. The holes it passes through are the number.</p>
+  <p>The trouble is that a beam wobbles. Aim it at one row and it drifts a hair toward the next. In plain binary, a hair can be a disaster. Gray wrote that it “may result in a coding error which is far greater than the beam deflection error.” Miss by a whisker, and the number that comes out can say quiet when the voice was loud.</p>
+  <p>Below is the same trouble in a form you can watch: a dial instead of a beam. Each ring is one digit, read by a little contact, and the contacts are never quite lined up. That's the wobble. That's what the button at the top turns.</p>
+
   <p>On the <b>Counting</b> setting, every so often the machine reads a number nowhere near the dial: 15 when it's at 7, say. Going from 7 to 8 on four switches, all four flip at once (<code>0111</code> to <code>1000</code>), and real switches never flip at exactly the same instant. Caught halfway, the machine reads a mix of old and new: any of sixteen numbers.</p>
-  <p>Now press <b>Gray's code</b>.</p>
+  <p>Then press <b>Count Gray's way</b> (or the <b>Gray's code</b> switch) while the dial is still turning, and the lies stop.</p>
 
   <div class="rule-card">The rule: <b>neighbouring positions may differ in only one switch.</b></div>
 
@@ -199,6 +208,22 @@ function loop(ts) {
   if (playing) raf = requestAnimationFrame(loop);
 }
 
+function modeLine() {
+  $('mode').textContent = gray ? "Gray's code: only one switch changes per step." : "Plain counting: sometimes several switches change at once.";
+}
+// The big button tells the story in three presses: watch the dial lie, count Gray's way, stop.
+let stage = 0;
+function label() {
+  $('go').textContent = !playing ? (stage ? '▶ Turn again' : '▶ Turn') : !gray ? "▶ Count Gray's way" : '■ Stop';
+  $('play').textContent = playing ? 'Stop' : 'Turn';
+}
+function start() {
+  if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (ctx) ctx.resume();
+  playing = true; last = 0; raf = requestAnimationFrame(loop); label();
+}
+function stop() { playing = false; cancelAnimationFrame(raf); label(); }
+
 function reset(keepTally) {
   N = +$('bits').value; $('bitsv').textContent = N;
   shuffle(); build(); log = []; prevRead = null; prevTruth = mod(Math.floor(phi), M());
@@ -207,7 +232,7 @@ function reset(keepTally) {
 }
 function setCode(g) {
   gray = g; $('cBin').classList.toggle('on', !g); $('cGray').classList.toggle('on', g);
-  build(); log = []; prevRead = null; tick(false);
+  build(); log = []; prevRead = null; tick(false); modeLine(); label();
 }
 
 $('cBin').onclick = () => setCode(false);
@@ -215,14 +240,19 @@ $('cGray').onclick = () => setCode(true);
 $('bits').oninput = () => reset(false);
 $('slop').oninput = () => { shuffle(); prevRead = null; tick(false); };
 $('shuffle').onclick = () => { shuffle(); prevRead = null; tick(false); };
-$('play').onclick = () => {
-  if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-  if (ctx) ctx.resume();
-  playing = !playing; $('play').textContent = playing ? 'Stop' : 'Turn';
-  if (playing) { last = 0; raf = requestAnimationFrame(loop); } else cancelAnimationFrame(raf);
+$('play').onclick = () => { playing ? stop() : start(); };
+$('go').onclick = () => {
+  if (!playing) {
+    // always start from the same lying dial: four switches, counting, contacts set so 3→4 and 7→8 misread
+    $('bits').value = 4; $('slop').value = 30; $('speed').value = 6;
+    gray = false; phi = 0.5; reset(false);
+    offsets = [0.25, -0.2, 0.15, -0.28];
+    setCode(false); stage = 1; start();
+  } else if (!gray) setCode(true);
+  else stop();
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { build(); tick(false); });
-reset(false);
+reset(false); modeLine(); label();
 </script>
 </body>
 </html>
