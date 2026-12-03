@@ -26,23 +26,25 @@
   .counts { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; text-align:center; color:var(--dim); font:13px var(--mono); }
   #chordnow { text-align:center; font:15px var(--mono); color:var(--dim); min-height:1.4em; margin-top:6px; }
   #chordnow b { color:var(--ink); font-weight:normal; }
+  .do { font-size:19px; margin:0 0 6px; }
+  .ring-box.top { margin:8px 0 14px; }
+  .try { color:var(--dim); }
+  #mode { text-align:center; font-size:15px; color:var(--dim); min-height:1.4em; margin-top:4px; }
 </style>
 </head>
 <body>
 <main>
   <header class="masthead"><a href="../"><span class="bell"></span>Heavy Bells</a><span>Exhibit 04</span></header>
   <h1>Ghost Strums</h1>
-  <p class="lede">Every guitarist meets this problem in their first month. The pattern says skip a strum, so you stop your hand. Then you have to start it again, and the next strum lands a hair early or late. Teachers have a word for how it sounds: choppy. Their fix is odd: keep swinging at the strings you aren't playing.</p>
-  <p class="unsure"><span class="label">Half guess</span> The problem and the fix are real. Every teacher I read names them. But I haven't found who first wrote the fix down, and the reason it works (further down) is my own guess. It's built on lab studies of tapping and drawing circles, not on guitarists.</p>
-  <h2>The problem</h2>
-  <p>A strumming pattern is a list of hits and gaps: down, down-up, up-down-up. The natural way to play a gap is to stop. Guitar Pro's lessons list that as the first beginner mistake: stopping the hand between strums “disrupts the rhythm, making your playing sound choppy”. Their fix is to “insert the missing (ghost) strokes in the air to maintain a consistent motion.” Cory Wong, who plays funk rhythm guitar for a living, calls it keeping a “steady motor”.
-  (<a href="https://www.guitar-pro.com/academy/l/49330-strumming">Guitar Pro</a>,
-  <a href="https://www.guitarworld.com/lessons/artist-lessons/cory-wong-pick-hand-strumming-secrets">Guitar World</a>)</p>
-  <p>Tap a swing below to make it a strum or a ghost. The arm never stops either way.</p>
+  <p class="do">Press <b>Play</b> and hear a beginner: the hand stops at each gap, and the next strum comes in late. Then press <b>Keep swinging</b>.</p>
+  <div class="ring-box top"><button id="go" class="primary big">▶ Play</button></div>
   <div class="stage">
     <svg id="guitar" viewBox="0 0 400 220" aria-label="strumming arm over six strings"></svg>
     <div id="chordnow"></div>
+    <div id="mode"></div>
   </div>
+
+  <p class="try">Then try your own: tap a swing to make it a strum or a ghost.</p>
 
   <div class="swings" id="swings"></div>
   <div class="counts"><span>1</span><span>&amp;</span><span>2</span><span>&amp;</span><span>3</span><span>&amp;</span><span>4</span><span>&amp;</span></div>
@@ -55,6 +57,12 @@
   </div>
   <div class="presets" id="presets"></div>
 
+  <p class="lede">Every guitarist meets this problem in their first month. The pattern says skip a strum, so you stop your hand. Then you have to start it again, and the next strum lands a hair early or late. Teachers have a word for how it sounds: choppy. Their fix is odd: keep swinging at the strings you aren't playing.</p>
+  <p class="unsure"><span class="label">Half guess</span> The problem and the fix are real. Every teacher I read names them. But I haven't found who first wrote the fix down, and the reason it works (further down) is my own guess. It's built on lab studies of tapping and drawing circles, not on guitarists. The beginner at the top is my own imitation too: I picked how late they come back (60 to 110 milliseconds) by ear, not from a study.</p>
+  <h2>The problem</h2>
+  <p>A strumming pattern is a list of hits and gaps: down, down-up, up-down-up. The natural way to play a gap is to stop. Guitar Pro's lessons list that as the first beginner mistake: stopping the hand between strums “disrupts the rhythm, making your playing sound choppy”. Their fix is to “insert the missing (ghost) strokes in the air to maintain a consistent motion.” Cory Wong, who plays funk rhythm guitar for a living, calls it keeping a “steady motor”.
+  (<a href="https://www.guitar-pro.com/academy/l/49330-strumming">Guitar Pro</a>,
+  <a href="https://www.guitarworld.com/lessons/artist-lessons/cory-wong-pick-hand-strumming-secrets">Guitar World</a>)</p>
   <div class="rule-card">The rule: <b>the arm keeps swinging, down on the beat and up in between, whether or not it hits anything.</b></div>
 
   <h2>Why it might work</h2>
@@ -182,6 +190,14 @@ function ghostTick(t) {
 }
 
 let playing = false, startT = 0, lastCross = -1, raf = 0, phase = 0;
+// Beginner mode is my own imitation, not a measurement: the hand stops dead on
+// each gap, and the strum after a gap comes in 60 to 110 ms late.
+let beginner = false;
+function showMode() {
+  $('mode').textContent = !playing ? '' : beginner
+    ? 'A beginner (my imitation): the hand stops at each gap, then comes back late.'
+    : 'Keep swinging: the arm never stops. The ghosts are the swings that miss.';
+}
 const bpmEl = $('bpm');
 const barLen = () => 4 * 60 / bpmEl.value;
 bpmEl.oninput = () => { $('bpmv').textContent = bpmEl.value; if (playing) startT = ctx.currentTime - phase * barLen(); };
@@ -193,15 +209,20 @@ function tick() {
   phase = bars % 1;
   const bar = Math.floor(bars);
   const pos = phase * 8, swing = Math.floor(pos);
-  setArm(phase);
+  // A beginner's hand stops dead in a gap, then hurries back for the next strum.
+  if (beginner && !pat[swing]) { const f = pos % 1; setArm((swing + Math.max(0, (f - 0.7) / 0.3)) / 8); }
+  else setArm(phase);
   const crossNow = (pos % 1) >= 0.5 ? swing : -1;
   if (crossNow !== -1 && crossNow !== lastCross) {
     lastCross = crossNow;
     if (pat[crossNow]) {
       const p = prog();
-      strum(now, crossNow % 2 === 0, p[bar % p.length]);
-      strings.forEach(s => s.setAttribute('stroke', 'var(--accent)'));
-      setTimeout(() => strings.forEach(s => s.setAttribute('stroke', 'var(--ghost)')), 120);
+      const late = beginner && !pat[(crossNow + 7) % 8] ? 0.06 + Math.random() * 0.05 : 0;
+      strum(now + late, crossNow % 2 === 0, p[bar % p.length]);
+      setTimeout(() => {
+        strings.forEach(s => s.setAttribute('stroke', 'var(--accent)'));
+        setTimeout(() => strings.forEach(s => s.setAttribute('stroke', 'var(--ghost)')), 120);
+      }, late * 1000);
     } else if ($('ghostclick').checked) ghostTick(now);
   }
   if ((pos % 1) < 0.5) lastCross = -1;
@@ -209,12 +230,26 @@ function tick() {
   raf = requestAnimationFrame(tick);
 }
 setArm(0);
-$('play').onclick = (e) => {
+function start() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  playing = !playing; e.target.textContent = playing ? 'Stop' : 'Play';
-  if (playing) { ctx.resume(); startT = ctx.currentTime; lastCross = -1; tick(); }
-  else { cancelAnimationFrame(raf); draw(); }
+  playing = true; ctx.resume(); startT = ctx.currentTime; lastCross = -1; tick();
+}
+function stop() { playing = false; cancelAnimationFrame(raf); draw(); }
+// The big button tells the story in three presses: hear the stumble, keep swinging, stop.
+let stage = 0;
+function label() {
+  $('go').textContent = !playing ? (stage ? '▶ Play again' : '▶ Play') : beginner ? '▶ Keep swinging' : '■ Stop';
+  $('play').textContent = playing ? 'Stop' : 'Play';
+  showMode();
+}
+$('go').onclick = () => {
+  if (!playing) { beginner = true; pat = PRESETS[2][1].slice(); draw(); start(); }
+  else if (beginner) { beginner = false; }
+  else stop();
+  stage = 1; label();
 };
+$('play').onclick = () => { if (playing) stop(); else { beginner = false; start(); } label(); };
+label();
 </script>
 </body>
 </html>
