@@ -170,7 +170,8 @@ function bell(freq, t) {
     o.connect(g).connect(bus); o.start(t); o.stop(t + decay + 0.05);
   }
 }
-function stop() { if (timer) clearInterval(timer); timer = null; $('play').textContent = '▶ Ring again'; draw(); }
+let rung = false;
+function stop() { if (timer) clearInterval(timer); timer = null; $('play').textContent = rung ? '▶ Ring again' : '▶ Ring'; draw(); }
 function play() {
   if (timer) return stop();
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
@@ -178,6 +179,7 @@ function play() {
   const scale = [0, 2, 4, 5, 7, 9, 11, 12]; // major scale, bell 1 is the highest
   const freqs = [...Array(n).keys()].map(i => 523.25 * Math.pow(2, -scale[i] / 12));
   const gap = 0.2; let c = 0;
+  rung = true;
   $('play').textContent = '■ Stop';
   const step = () => {
     if (c >= rows.length) return stop();
