@@ -25,6 +25,9 @@
   #kept { font-size:.85rem; opacity:.75; }
   #s .tri { fill:var(--accent); stroke:none; }
   .pick button { font:inherit; font-size:.85rem; padding:.25rem .55rem; margin:.15rem 0; border:1px solid var(--accent); background:transparent; color:var(--accent); border-radius:4px; cursor:pointer; }
+  .do { font-size:19px; margin:0 0 6px; }
+  .ring-box.top { margin:8px 0 14px; }
+  .try { color:var(--dim); }
   .pick button[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); }
 </style>
 </head>
@@ -32,15 +35,18 @@
 <main>
   <header class="masthead"><a href="../"><span class="bell"></span>Heavy Bells</a><span>Exhibit 01</span></header>
   <h1>Coin-flip tiles</h1>
-  <p class="lede">Near Orléans, a little before 1704. Father Sébastien Truchet, a priest whose real trade is water and canals, is out on canal business when he walks into a château and finds a stack of floor tiles. Every one is the same: a square of glazed earthenware cut corner to corner, one half dark, one half light. They are waiting to be laid in a chapel and several other rooms.</p>
-  <p>Here is the trouble with a stack of identical tiles. The only thing a tiler can choose is which way to turn each one. Truchet wanted to find out how to make “pleasing designs and figures” with nothing but that, so he started small: in how many ways can just <i>two</i> of them sit side by side? He counted 64, or only 10 that really differ once you allow for turning the pair round.</p>
-  <p>Below, the turning is done by a coin instead of a priest. Type anything. Your words become a seed. The seed picks one of three old tiles, decides how far to weight the coin, then flips it for each of the 256 squares (twice for Truchet's triangles, which can face four ways).</p>
-  <input id="t" value="the kettle goes quiet when it finally boils" aria-label="your words">
+  <p class="do">Press <b>Lay the stack</b> and every tile goes down the same way round. Then press <b>Flip a coin for each</b>.</p>
+  <div class="ring-box top"><button id="go" class="primary big">▶ Lay the stack</button></div>
   <div class="stage"><svg id="s" viewBox="0 0 400 400" aria-label="tile pattern"></svg></div>
   <p class="note" id="chose" aria-live="polite"></p>
+  <p class="try">Then try your own: type anything, and your words turn the tiles.</p>
+  <input id="t" value="the kettle goes quiet when it finally boils" aria-label="your words">
   <p class="pick" role="group" aria-label="try another tile">Same flips, another tile: <button type="button" data-k="0">Smith's arcs</button> <button type="button" data-k="1">Truchet's triangles</button> <button type="button" data-k="2">the maze</button> <button type="button" data-k="-1">let my words choose</button></p>
   <p class="note">Same words, same pattern, every time. Change one letter and the whole picture reshuffles, and often changes tile too.</p>
   <p class="keep"><button id="keep" type="button">Copy a link to this pattern</button> <span id="kept" aria-live="polite"></span></p>
+  <p class="lede">Near Orléans, a little before 1704. Father Sébastien Truchet, a priest whose real trade is water and canals, is out on canal business when he walks into a château and finds a stack of floor tiles. Every one is the same: a square of glazed earthenware cut corner to corner, one half dark, one half light. They are waiting to be laid in a chapel and several other rooms.</p>
+  <p>Here is the trouble with a stack of identical tiles. The only thing a tiler can choose is which way to turn each one. Truchet wanted to find out how to make “pleasing designs and figures” with nothing but that, so he started small: in how many ways can just <i>two</i> of them sit side by side? He counted 64, or only 10 that really differ once you allow for turning the pair round.</p>
+  <p>Up top, the turning is done by a coin instead of a priest. The words in the box are the seed. The seed picks one of three old tiles, decides how far to weight the coin, then flips it for each of the 256 squares (twice for Truchet's triangles, which can face four ways).</p>
   <div class="rule-card">The rule: every square holds the same tile. <b>Flip a coin to decide which way it faces.</b> Nothing else. The tile can be two quarter-circles (Smith and Boucher, 1987), a square cut into a dark and a light triangle (Truchet, 1704; these have four ways to face, so it takes two flips), or one diagonal line (the maze).</div>
   <p>Truchet turned every tile by hand and engraved his favourite floors. A coin doesn't care, and the floor still looks as if somebody decided. He meant to go further, to floors of many tiles, and wrote that “as this detail will be long, and we are not yet happy with what we have done on it, we will put this off to another memoir.” He never wrote it. Eighteen years later another Carmelite, Father Dominique Douat, picked the idea up and published a whole book of designs (1722).</p>
   <p id="arcs">The arcs aren't Truchet's at all. He only ever used the triangle tile. Two French programmers who went looking in 1998, Philippe Esperet and Denis Girou, say the quarter-circle tiling carries his name “abusivement”: improperly. Cyril Stanley Smith and Pauline Boucher drew it in 1987, as one of several patterns in the spirit of Truchet in an article about him. Clifford Pickover then spread it through computer graphics around 1989, first as “Truchet-like”, and the “-like” soon fell off. Smith wasn't first either. In 1960 an MIT student, Larry Black, made a two-player game out of the same tiles (Martin Gardner wrote it up in 1963), and in 1980 a Christchurch accountant called David Smith, a different Smith, built the game Trax on them. Even Truchet's own triangle wasn't his: it was already sitting in a stack at the château, made by tilers nobody named. What he did first was count.</p>
@@ -54,14 +60,20 @@ function hash(str){ let h=2166136261>>>0; for (const c of str){ h^=c.codePointAt
 function rng(seed){ return ()=>{ seed^=seed<<13; seed>>>=0; seed^=seed>>>17; seed^=seed<<5; seed>>>=0; return seed/4294967296; }; }
 const NAMES=["Smith's arcs","Truchet's triangles","the maze"];
 let forced=-1;
-function draw(){
-  const txt=document.getElementById('t').value, s=document.getElementById('s');
+const n=16;
+function plan(){
+  const txt=document.getElementById('t').value;
   const seed=hash(txt)||1, pre=rng(seed^0x9e3779b9);
   const chosen=Math.floor(pre()*3), kind=forced<0?chosen:forced;
   const lean=0.25+Math.round(pre()*10)/20; // 0.25..0.75 in steps of 0.05
-  const n=16, w=400/n, r=rng(seed); let out='';
+  const r=rng(seed), flips=[];
+  for(let i=0;i<n*n;i++){ const f=r()<lean, f2=r()<lean; flips.push([f,f2]); }
+  return {chosen,kind,lean,flips};
+}
+function render(kind,flips){
+  const s=document.getElementById('s'), w=400/n; let out='';
   for(let y=0;y<n;y++) for(let x=0;x<n;x++){
-    const X=x*w,Y=y*w,h=w/2, flip=r()<lean, flip2=r()<lean;
+    const X=x*w,Y=y*w,h=w/2, [flip,flip2]=flips[y*n+x];
     if(kind===0){
       const d = flip
         ? `M${X+h},${Y} A${h},${h} 0 0 1 ${X},${Y+h} M${X+w},${Y+h} A${h},${h} 0 0 0 ${X+h},${Y+w}`
@@ -77,17 +89,50 @@ function draw(){
     }
   }
   s.innerHTML=out;
+}
+function draw(){
+  const {chosen,kind,lean,flips}=plan();
+  render(kind,flips);
   const pct=Math.round(Math.max(lean,1-lean)*100);
   document.getElementById('chose').textContent = (forced<0?'Your words chose ':'You picked ')+NAMES[kind]+(forced>=0&&forced!==chosen?' (your words chose '+NAMES[chosen]+')':'')+', and a coin that lands one way '+(pct===50?'half the time, a fair coin.':pct+'% of the time.');
   document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.k===forced)));
 }
-document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>{ forced=+b.dataset.k; draw(); }));
+// The big button tells the story in two presses: the stack laid without choosing, then a coin for each tile.
+const go=document.getElementById('go'); let step=0, anim=0;
+function resetGo(){ cancelAnimationFrame(anim); step=0; go.textContent='▶ Lay the stack'; }
+go.addEventListener('click',()=>{
+  cancelAnimationFrame(anim);
+  forced=1; // Truchet's own tile: the one in the château's stack
+  const same=Array.from({length:n*n},()=>[false,false]);
+  if(step===0){
+    render(1,same);
+    document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.k===1)));
+    document.getElementById('chose').textContent='Every tile turned the same way round. The same zigzag, over and over: nobody decided anything.';
+    step=1; go.textContent='▶ Flip a coin for each';
+  } else {
+    const {flips}=plan(), now=same.map(f=>f.slice()), order=[...Array(n*n).keys()];
+    for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+    const t0=performance.now(), dur=1600; let done=0;
+    document.getElementById('chose').textContent='Flipping a coin for each tile…';
+    const tick=t=>{
+      const want=Math.min(n*n,Math.ceil((t-t0)/dur*n*n));
+      while(done<want){ const k=order[done++]; now[k]=flips[k]; }
+      render(1,now);
+      if(done<n*n) anim=requestAnimationFrame(tick);
+      else { draw(); const pct=Math.round(Math.max(plan().lean,1-plan().lean)*100);
+        document.getElementById('chose').textContent='Same stack, same tile. Only the turning changed: a coin '+(pct===50?'that is fair.':'that lands one way '+pct+'% of the time.'); }
+    };
+    anim=requestAnimationFrame(tick);
+    step=0; go.textContent='▶ Lay the stack again';
+  }
+});
+document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>{ resetGo(); forced=+b.dataset.k; draw(); }));
 const t=document.getElementById('t');
 const given=new URLSearchParams(location.search).get('w');
 if(given!==null) t.value=given;
 const gk=new URLSearchParams(location.search).get('k'); if(gk!==null&&[0,1,2].includes(+gk)) forced=+gk;
 function link(){ const u=new URL(location.href); u.search='?w='+encodeURIComponent(t.value); if(forced>=0) u.search+='&k='+forced; return u.href; }
-t.addEventListener('input',()=>{ draw(); document.getElementById('kept').textContent=''; try{ history.replaceState(null,'',link()); }catch(e){} });
+t.addEventListener('input',()=>{ resetGo(); draw(); document.getElementById('kept').textContent=''; try{ history.replaceState(null,'',link()); }catch(e){} });
 document.getElementById('keep').addEventListener('click',async()=>{
   const k=document.getElementById('kept'), url=link();
   try{ await navigator.clipboard.writeText(url); k.textContent='Copied. Anyone who opens it sees this exact pattern.'; }
