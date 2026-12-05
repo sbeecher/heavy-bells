@@ -94,7 +94,7 @@ function draw(){
   const {chosen,kind,lean,flips}=plan();
   render(kind,flips);
   const pct=Math.round(Math.max(lean,1-lean)*100);
-  document.getElementById('chose').textContent = (forced<0?'Your words chose ':'You picked ')+NAMES[kind]+(forced>=0&&forced!==chosen?' (your words chose '+NAMES[chosen]+')':'')+', and a coin that lands one way '+(pct===50?'half the time, a fair coin.':pct+'% of the time.');
+  document.getElementById('chose').textContent = (forced<0?'The words in the box chose ':'You picked ')+NAMES[kind]+(forced>=0&&forced!==chosen?' (the words chose '+NAMES[chosen]+')':'')+', and a coin that lands one way '+(pct===50?'half the time, a fair coin.':pct+'% of the time.');
   document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.k===forced)));
 }
 // The big button tells the story in two presses: the stack laid without choosing, then a coin for each tile.
@@ -138,7 +138,14 @@ document.getElementById('keep').addEventListener('click',async()=>{
   try{ await navigator.clipboard.writeText(url); k.textContent='Copied. Anyone who opens it sees this exact pattern.'; }
   catch(e){ k.textContent=url; }
 });
-draw();
+// A fresh visit opens on the empty floor, so the first press goes forward. A shared link opens on its pattern.
+function bare(){
+  const w=400/n; let out='';
+  for(let i=1;i<n;i++) out+=`<path d="M${i*w},0 V400 M0,${i*w} H400" fill="none" stroke-width="0.5" opacity="0.35"/>`;
+  document.getElementById('s').innerHTML=out+'<path d="M0.5,0.5 H399.5 V399.5 H0.5 Z" fill="none" stroke-width="1" opacity="0.5"/>';
+  document.getElementById('chose').textContent='An empty floor, 16 squares by 16, and a stack of 256 tiles that are all the same.';
+}
+if(given===null && gk===null) bare(); else draw();
 </script>
 </body>
 </html>
