@@ -33,6 +33,9 @@ a { color:var(--accent); text-underline-offset:2px; }
 h1 { font-weight:normal; font-size:clamp(30px, 7vw, 42px); line-height:1.1; margin:0 0 8px; }
 h2 { font-weight:normal; font-size:21px; margin:2em 0 .5em; padding-top:14px; border-top:1px solid var(--rule); }
 .lede { font-size:19px; color:var(--dim); margin:0 0 20px; }
+.jump { margin:-8px 0 22px; }
+.ring-box { scroll-margin-top:16px; }
+.jump .hint { color:var(--dim); font-size:14px; margin-left:6px; }
 .rule-card { background:var(--card); border:1px solid var(--rule); border-left:4px solid var(--accent);
   padding:12px 14px; margin:18px 0; border-radius:4px; }
 .rule-card b { font-weight:normal; font-style:italic; }

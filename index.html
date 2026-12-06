@@ -23,6 +23,7 @@
   <header class="masthead"><a href="./"><span class="bell"></span>Heavy Bells</a><span>Open daily</span></header>
   <h1>Heavy Bells</h1>
   <p class="lede">Most boring rules were somebody's hard day. This is a small museum of them. Start with the bells.</p>
+  <p class="jump"><button id="ringnow" data-goatcounter-click="press-front-ringnow" data-goatcounter-title="Pressed Ring them now at the top of the front page">▶ Ring them now</button> <span class="hint">or read why first, below</span></p>
 
   <section class="scene">
     <p>Six people stand in a circle in a small room near the top of a church tower. Each one holds a rope. Above the ceiling, every rope goes up to a bell, and even the smallest bell is much heavier than the person pulling it.</p>
@@ -75,6 +76,10 @@
   const scale=[0,2,4,5,7,9], freqs=scale.map(s=>523.25*Math.pow(2,-s/12)), gap=0.26;
   function stop(){ timers.forEach(clearTimeout); timers=[]; timer=null; $('ring').textContent='▶ Ring again'; }
   let timers=[];
+  $('ringnow').onclick=()=>{
+    document.querySelector('.ring-box').scrollIntoView({behavior:'smooth',block:'start'});
+    if(!timer) $('ring').click();
+  };
   $('ring').onclick=()=>{
     if(timer){ stop(); place(rows[0],-1); return; }
     ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
