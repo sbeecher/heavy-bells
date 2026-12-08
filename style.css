@@ -73,7 +73,7 @@ input:not([type]), input[type=text] { width:100%; padding:10px 12px; border-radi
 .exhibits { list-style:none; padding:0; margin:0; counter-reset:ex; }
 .exhibits li { counter-increment:ex; display:grid; grid-template-columns:52px 1fr; gap:4px 12px;
   padding:16px 0; border-top:1px solid var(--rule); }
-.exhibits li::before { content:counter(ex, decimal-leading-zero); font:15px var(--mono); color:var(--accent); padding-top:6px; }
+.exhibits li::before { content:attr(data-n); font:15px var(--mono); color:var(--accent); padding-top:6px; }
 .exhibits a { font-size:22px; text-decoration:none; color:var(--ink); }
 .exhibits a:hover { color:var(--accent); }
 .exhibits p { grid-column:2; margin:0; color:var(--dim); }
