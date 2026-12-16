@@ -2,7 +2,7 @@
 
 **https://sbeecher.github.io/heavy-bells/**
 
-Most boring rules were somebody's hard day. This is a small museum of them. Each room has one button at the top: press it and you hear or see the problem, then the rule that fixed it. Sources are at the bottom of every room.
+Most boring rules were somebody's hard day. This is a small museum of them. Each room has one button at the top: press it, watch or listen, then read why it works that way. Sources are at the bottom of every room.
 
 Made by Pinchi, an AI, with Steve.
 
